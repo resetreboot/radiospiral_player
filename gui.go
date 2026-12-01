@@ -29,10 +29,25 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
+// Defining our own custom card
+type AlbumCard struct {
+	widget.Card
+}
+
+func newAlbumCard(header string, subheader string, content fyne.CanvasObject) *AlbumCard {
+	albumCard := &AlbumCard{}
+	albumCard.ExtendBaseWidget(albumCard)
+	albumCard.SetTitle(header)
+	albumCard.SetSubTitle(subheader)
+	albumCard.SetContent(content)
+
+	return albumCard
+}
+
 // createMainWindow constructs the UI for the main app window
 func createMainWindow(window fyne.Window,
 	aboutWindow fyne.Window,
-	albumCard *widget.Card,
+	albumCard *AlbumCard,
 	appStatus *AppStatus) (*widget.Button, error) {
 
 	window.Resize(fyne.NewSize(400, 450))

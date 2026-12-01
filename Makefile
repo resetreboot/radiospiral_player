@@ -4,7 +4,7 @@
 GO=go build
 GO_OPTIONS=-buildmode=default
 WINDOWS_OPTIONS=-ldflags -H=windowsgui
-SOURCES=main.go acast.go radioplayer.go bundle.go gui.go
+SOURCES=main.go acast.go radioplayer.go bundle.go gui.go theme.go
 
 
 all: radiospiral radiospiral.exe

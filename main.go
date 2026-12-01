@@ -1,5 +1,6 @@
 //go:generate fyne bundle -o bundle.go res/icon.png
 //go:generate fyne bundle -o bundle.go -append res/header.png
+//go:generate fyne bundle -o bundle.go -append res/Michroma-Regular.ttf
 
 /*
  * Copyright 2023 José Carlos Cuevas
@@ -49,11 +50,12 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
-	"fyne.io/fyne/v2/widget"
 )
 
 // Enums and constants
 const MAX_CHARS = 24
+const COVER_WIDTH = 260
+const COVER_HEIGHT = 260
 
 const (
 	Loading int = iota
@@ -145,6 +147,7 @@ func main() {
 
 	// Create our app and window
 	app := app.New()
+	app.Settings().SetTheme(&radioSpiralTheme{})
 	window := app.NewWindow("RadioSpiral Player")
 	aboutWindow := app.NewWindow("About RadioSpiral")
 
@@ -152,8 +155,8 @@ func main() {
 	radioSpiralCanvas := canvas.NewImageFromResource(resourceIconPng)
 	// Placeholder avatar, from the canvas, to restore it should we need it
 	radioSpiralAvatar := radioSpiralCanvas.Image
-	radioSpiralCanvas.SetMinSize(fyne.NewSize(200, 200))
-	albumCard := widget.NewCard("Now playing", "", radioSpiralCanvas)
+	radioSpiralCanvas.SetMinSize(fyne.NewSize(COVER_WIDTH, COVER_HEIGHT))
+	albumCard := newAlbumCard("NOW PLAYING", "", radioSpiralCanvas)
 
 	playButton, err := createMainWindow(window, aboutWindow, albumCard, &appStatus)
 
@@ -202,11 +205,11 @@ func main() {
 					var coverArtURL string
 					if stationData.Live.IsLive {
 						log.Printf("Received %s as art", stationData.Live.Art)
-						albumCard.SetTitle("Live Show")
+						albumCard.SetTitle("LIVE SHOW")
 						coverArtURL = stationData.Live.Art
 					} else {
 						log.Printf("Received %s as art", stationData.NowPlaying.Song.Art)
-						albumCard.SetTitle("Now playing")
+						albumCard.SetTitle("NOW PLAYING")
 						coverArtURL = stationData.NowPlaying.Song.Art
 					}
 
@@ -214,11 +217,11 @@ func main() {
 						log.Println("Fetching album art")
 						albumImg := loadImageURL(coverArtURL)
 						albumCanvas := canvas.NewImageFromImage(albumImg)
-						albumCanvas.SetMinSize(fyne.NewSize(200, 200))
+						albumCanvas.SetMinSize(fyne.NewSize(COVER_WIDTH, COVER_HEIGHT))
 						albumCard.SetContent(albumCanvas)
 					} else {
 						albumCanvas := canvas.NewImageFromImage(radioSpiralAvatar)
-						albumCanvas.SetMinSize(fyne.NewSize(200, 200))
+						albumCanvas.SetMinSize(fyne.NewSize(COVER_WIDTH, COVER_HEIGHT))
 						albumCard.SetContent(albumCanvas)
 					}
 				}
