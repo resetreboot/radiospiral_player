@@ -49,8 +49,6 @@ func createMainWindow(window fyne.Window,
 		aboutWindow.Show()
 	})
 
-	centerCardContainer := container.NewCenter(albumCard)
-
 	volumeBind := binding.BindFloat(&appStatus.StreamPlayer.currentVolume)
 	volumeBar := widget.NewProgressBarWithData(volumeBind)
 
@@ -172,7 +170,7 @@ func createMainWindow(window fyne.Window,
 		container.NewCenter(widget.NewHyperlink("https://radiospiral.net", rsUrl)),
 		container.NewCenter(aboutButton),
 		container.NewPadded(stationSelect),
-		centerCardContainer,
+		container.NewCenter(albumCard),
 		volumeContainer,
 		controlContainer,
 	))

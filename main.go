@@ -148,11 +148,10 @@ func main() {
 	window := app.NewWindow("RadioSpiral Player")
 	aboutWindow := app.NewWindow("About RadioSpiral")
 
-	// Placeholder avatar
-	radioSpiralAvatar := loadImageURL("https://radiospiral.net/wp-content/uploads/2018/03/Radio-Spiral-Logo-1.png")
-
 	// Album cover section
-	radioSpiralCanvas := canvas.NewImageFromImage(radioSpiralAvatar)
+	radioSpiralCanvas := canvas.NewImageFromResource(resourceIconPng)
+	// Placeholder avatar, from the canvas, to restore it should we need it
+	radioSpiralAvatar := radioSpiralCanvas.Image
 	radioSpiralCanvas.SetMinSize(fyne.NewSize(200, 200))
 	albumCard := widget.NewCard("Now playing", "", radioSpiralCanvas)
 
