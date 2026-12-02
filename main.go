@@ -53,7 +53,7 @@ import (
 )
 
 // Enums and constants
-const MAX_CHARS = 24
+const MAX_CHARS = 36
 const COVER_WIDTH = 260
 const COVER_HEIGHT = 260
 
@@ -191,15 +191,27 @@ func main() {
 				// GUI
 				if strings.Contains(line, "StreamTitle: ") {
 					log.Println("Found new stream title, updating GUI")
-					newTitleParts := strings.Split(line, "StreamTitle: ")
-					appStatus.CurrentSong = newTitleParts[1]
-					appStatus.CurrentSongScrollIndex = 0
-					albumCard.SetSubTitle(fmt.Sprintf("%.*s", MAX_CHARS, appStatus.CurrentSong))
+					log.Println(line)
 					stationData, err := queryStation(appStatus.CurrentStation)
 					if err != nil {
 						log.Println("Received error")
 						continue
 					}
+
+					// Title retrieval, we check the stream title but also
+					// the AC API response, the latter being our main source
+					// of truth if something doesn't match
+					newTitleParts := strings.Split(line, "StreamTitle: ")
+					apiTitle := stationData.NowPlaying.Song.Artist + " - " + stationData.NowPlaying.Song.Title
+
+					if apiTitle != newTitleParts[1] && len(apiTitle) > 3 {
+						appStatus.CurrentSong = apiTitle
+					} else {
+						appStatus.CurrentSong = newTitleParts[1]
+					}
+
+					appStatus.CurrentSongScrollIndex = 0
+					albumCard.SetSubTitle(fmt.Sprintf("%.*s", MAX_CHARS, appStatus.CurrentSong))
 
 					// Cover art retrieval
 					var coverArtURL string
