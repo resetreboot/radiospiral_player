@@ -254,8 +254,11 @@ func main() {
 				break
 			}
 			time.Sleep(400 * time.Millisecond)
-			if len(appStatus.CurrentSong) > MAX_CHARS {
-				topIndex := len(appStatus.CurrentSong) - MAX_CHARS
+			// We need to convert the title from string to runes so Unicode doesn't ruin the
+			// scrolling effect
+			currentSong := []rune(appStatus.CurrentSong)
+			if len(currentSong) > MAX_CHARS {
+				topIndex := len(currentSong) - MAX_CHARS
 				if forwardDir {
 					appStatus.CurrentSongScrollIndex += 1
 					if appStatus.CurrentSongScrollIndex > topIndex {
@@ -271,7 +274,8 @@ func main() {
 						forwardDir = true
 					}
 				}
-				scrolledTitle := appStatus.CurrentSong[appStatus.CurrentSongScrollIndex : appStatus.CurrentSongScrollIndex+MAX_CHARS]
+				// Grab the slice from the runes
+				scrolledTitle := string(currentSong[appStatus.CurrentSongScrollIndex : appStatus.CurrentSongScrollIndex+MAX_CHARS])
 				albumCard.SetSubTitle(scrolledTitle)
 			} else {
 				appStatus.CurrentSongScrollIndex = 0
