@@ -40,6 +40,7 @@ import (
 	"bufio"
 	"flag"
 	"fmt"
+	"image"
 	"log"
 	"os"
 	"path/filepath"
@@ -192,49 +193,10 @@ func main() {
 				if strings.Contains(line, "StreamTitle: ") {
 					log.Println("Found new stream title, updating GUI")
 					log.Println(line)
-					stationData, err := queryStation(appStatus.CurrentStation)
+					err := updateTitle(&appStatus, albumCard, radioSpiralAvatar)
 					if err != nil {
-						log.Println("Received error")
-						continue
-					}
-
-					// Title retrieval, we check the stream title but also
-					// the AC API response, the latter being our main source
-					// of truth if something doesn't match
-					newTitleParts := strings.Split(line, "StreamTitle: ")
-					apiTitle := stationData.NowPlaying.Song.Artist + " - " + stationData.NowPlaying.Song.Title
-
-					if apiTitle != newTitleParts[1] && len(apiTitle) > 3 {
-						appStatus.CurrentSong = apiTitle
-					} else {
-						appStatus.CurrentSong = newTitleParts[1]
-					}
-
-					appStatus.CurrentSongScrollIndex = 0
-					albumCard.SetSubTitle(fmt.Sprintf("%.*s", MAX_CHARS, appStatus.CurrentSong))
-
-					// Cover art retrieval
-					var coverArtURL string
-					if stationData.Live.IsLive {
-						log.Printf("Received %s as art", stationData.Live.Art)
-						albumCard.SetTitle("LIVE SHOW")
-						coverArtURL = stationData.Live.Art
-					} else {
-						log.Printf("Received %s as art", stationData.NowPlaying.Song.Art)
-						albumCard.SetTitle("NOW PLAYING")
-						coverArtURL = stationData.NowPlaying.Song.Art
-					}
-
-					if len(coverArtURL) > 0 {
-						log.Println("Fetching album art")
-						albumImg := loadImageURL(coverArtURL)
-						albumCanvas := canvas.NewImageFromImage(albumImg)
-						albumCanvas.SetMinSize(fyne.NewSize(COVER_WIDTH, COVER_HEIGHT))
-						albumCard.SetContent(albumCanvas)
-					} else {
-						albumCanvas := canvas.NewImageFromImage(radioSpiralAvatar)
-						albumCanvas.SetMinSize(fyne.NewSize(COVER_WIDTH, COVER_HEIGHT))
-						albumCard.SetContent(albumCanvas)
+						log.Println("Error updating the title")
+						log.Println(err)
 					}
 				}
 			}
@@ -249,6 +211,7 @@ func main() {
 	// This small go routine will scroll the song title on the card if it is longer than MAX_CHARS
 	go func() {
 		forwardDir := true
+		checkCurrentTitle := false
 		for {
 			if !appStatus.AppRunning {
 				break
@@ -280,6 +243,14 @@ func main() {
 			} else {
 				appStatus.CurrentSongScrollIndex = 0
 			}
+			if checkCurrentTitle && appStatus.StreamPlayer.IsPlaying() {
+				err := updateTitle(&appStatus, albumCard, radioSpiralAvatar)
+				if err != nil {
+					log.Println("Error updating the title")
+					log.Println(err)
+				}
+			}
+			checkCurrentTitle = !checkCurrentTitle
 		}
 	}()
 
@@ -302,4 +273,50 @@ func main() {
 
 	// Showtime!
 	window.ShowAndRun()
+}
+
+func updateTitle(appStatus *AppStatus, albumCard *AlbumCard, radioSpiralAvatar image.Image) error {
+	stationData, err := queryStation(appStatus.CurrentStation)
+	if err != nil {
+		log.Println("Received error")
+		return err
+	}
+
+	apiTitle := stationData.NowPlaying.Song.Artist + " - " + stationData.NowPlaying.Song.Title
+
+	// If there's no change, there's no need to update the title
+	if appStatus.CurrentSong == apiTitle {
+		return nil
+	}
+
+	appStatus.CurrentSong = apiTitle
+
+	appStatus.CurrentSongScrollIndex = 0
+	albumCard.SetSubTitle(fmt.Sprintf("%.*s", MAX_CHARS, appStatus.CurrentSong))
+
+	// Cover art retrieval
+	var coverArtURL string
+	if stationData.Live.IsLive {
+		log.Printf("Received %s as art", stationData.Live.Art)
+		albumCard.SetTitle("LIVE SHOW")
+		coverArtURL = stationData.Live.Art
+	} else {
+		log.Printf("Received %s as art", stationData.NowPlaying.Song.Art)
+		albumCard.SetTitle("NOW PLAYING")
+		coverArtURL = stationData.NowPlaying.Song.Art
+	}
+
+	if len(coverArtURL) > 0 {
+		log.Println("Fetching album art")
+		albumImg := loadImageURL(coverArtURL)
+		albumCanvas := canvas.NewImageFromImage(albumImg)
+		albumCanvas.SetMinSize(fyne.NewSize(COVER_WIDTH, COVER_HEIGHT))
+		albumCard.SetContent(albumCanvas)
+	} else {
+		albumCanvas := canvas.NewImageFromImage(radioSpiralAvatar)
+		albumCanvas.SetMinSize(fyne.NewSize(COVER_WIDTH, COVER_HEIGHT))
+		albumCard.SetContent(albumCanvas)
+	}
+
+	return nil
 }
