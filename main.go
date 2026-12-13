@@ -211,7 +211,7 @@ func main() {
 	// This small go routine will scroll the song title on the card if it is longer than MAX_CHARS
 	go func() {
 		forwardDir := true
-		checkCurrentTitle := false
+		loops := 0
 		for {
 			if !appStatus.AppRunning {
 				break
@@ -243,14 +243,17 @@ func main() {
 			} else {
 				appStatus.CurrentSongScrollIndex = 0
 			}
-			if checkCurrentTitle && appStatus.StreamPlayer.IsPlaying() {
+
+			loops += 1
+
+			if loops > 30 && appStatus.StreamPlayer.IsPlaying() {
+				loops = 0
 				err := updateTitle(&appStatus, albumCard, radioSpiralAvatar)
 				if err != nil {
 					log.Println("Error updating the title")
 					log.Println(err)
 				}
 			}
-			checkCurrentTitle = !checkCurrentTitle
 		}
 	}()
 
@@ -276,6 +279,7 @@ func main() {
 }
 
 func updateTitle(appStatus *AppStatus, albumCard *AlbumCard, radioSpiralAvatar image.Image) error {
+	log.Println("Updating title from AC")
 	stationData, err := queryStation(appStatus.CurrentStation)
 	if err != nil {
 		log.Println("Received error")
@@ -288,6 +292,8 @@ func updateTitle(appStatus *AppStatus, albumCard *AlbumCard, radioSpiralAvatar i
 	if appStatus.CurrentSong == apiTitle {
 		return nil
 	}
+
+	log.Println("New title, updating")
 
 	appStatus.CurrentSong = apiTitle
 
