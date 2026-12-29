@@ -213,6 +213,16 @@ func fetchStations(isTest bool) ([]StationInfo, error) {
 		}
 	}
 
+	// Sort the list, ensure ONE is the first radio in the list
+	slices.SortFunc(stations, func(a, b StationInfo) int {
+		if a.Name == "ONE" {
+			return -1
+		} else if b.Name == "ONE" {
+			return 1
+		}
+		return strings.Compare(a.Name, b.Name)
+	})
+
 	return stations, nil
 }
 
